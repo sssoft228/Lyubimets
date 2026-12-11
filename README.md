@@ -15,4 +15,10 @@
 - [Результаты тестирования](docs/mvp/test-results.md)
 - [Известные ограничения](docs/mvp/known-limitations.md)
 
+## Скачать приложение
+
+[Скачать APK — версия 0.1.0](https://github.com/sssoft228/Lyubimets/releases/tag/v0.1.0)
+
+Предварительная версия для Android.
+
 Автор: Петрова С. О., группа 4ИСП-7.
