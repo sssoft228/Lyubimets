@@ -1,0 +1,16 @@
+# Зависимости настольной версии. Точные версии рабочего окружения не зафиксированы.
+# Android-зависимости задаются отдельно в buildozer.spec.
+kivy
+KivyMD @ https://github.com/kivymd/KivyMD/archive/master.zip
+materialyoucolor
+materialshapes
+pycairo
+exceptiongroup
+asyncgui
+asynckivy
+Pillow
+plyer
+reportlab
+pypdf
+PyMuPDF
+cryptography

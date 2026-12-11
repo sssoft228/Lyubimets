@@ -1,0 +1,865 @@
+<ChoiceButton>:
+    size_hint_y: None
+    height: max(dp(48), self.texture_size[1] + dp(20))
+    text: self.caption + ": " + (self.summary or self.value or "Выбрать")
+    text_size: max(dp(20), self.width - dp(20)), None
+    halign: "center"
+    background_normal: ""
+    background_down: ""
+    background_color: app.soft_color
+    color: app.ink
+    font_size: sp(14) * app.font_scale
+
+<AddEventDialog>:
+    orientation: 'vertical'
+    size_hint_y: None
+    height: self.minimum_height
+    padding: "10dp"
+    spacing: "8dp"
+
+    MDLabel:
+        text: "Новое событие"
+
+        font_style: "Title"
+        role: "large"
+        bold: True
+        size_hint_y: None
+        height: max(dp(24), self.texture_size[1] + dp(8))
+        text_size: self.width, None
+
+    MDTextField:
+        id: event_title_field
+        mode: "outlined"
+        size_hint_x: 1
+        MDTextFieldHintText:
+            text: "Название события *"
+
+    ChoiceButton:
+        id: event_date_field
+        caption: "Дата события"
+        on_release: app.choose_event_date(root.ids.event_date_field)
+
+
+
+    ChoiceButton:
+        id: event_time_field
+        caption: "Время"
+        on_release: app.choose_time(root.ids.event_time_field)
+
+<AddCareTaskDialog>:
+    orientation: 'vertical'
+    size_hint_y: None
+    height: self.minimum_height
+    padding: "10dp"
+    spacing: "8dp"
+
+    MDLabel:
+        text: "Новая задача ухода"
+
+        font_style: "Title"
+        role: "large"
+        bold: True
+        size_hint_y: None
+        height: max(dp(24), self.texture_size[1] + dp(8))
+        text_size: self.width, None
+
+    MDTextField:
+        id: task_name_field
+        mode: "outlined"
+        size_hint_x: 1
+        MDTextFieldHintText:
+            text: "Название задачи *"
+
+    ChoiceButton:
+        id: task_time_field
+        caption: "Время"
+        on_release: app.choose_time(root.ids.task_time_field)
+
+<AddDocDialog>:
+    orientation: 'vertical'
+    size_hint_y: None
+    height: "350dp"
+    padding: "8dp"
+    spacing: "7dp"
+
+    MDScrollView:
+        MDBoxLayout:
+            orientation: 'vertical'
+            adaptive_height: True
+            spacing: "8dp"
+            padding: "4dp"
+
+            MDTextField:
+                id: doc_title_field
+                mode: "outlined"
+                size_hint_x: 1
+                MDTextFieldHintText:
+                    text: "Название документа *"
+
+            MDLabel:
+                id: doc_format
+                text: "Документ (PDF, JPG, PNG, WebP)"
+                adaptive_height: True
+
+            Image:
+                id: doc_image_preview
+                size_hint_y: None
+                height: "200dp"
+                opacity: 0
+                fit_mode: "contain"
+
+            MDButton:
+                style: "outlined"
+                pos_hint: {"center_x": .5}
+                on_release: root.on_image_click()
+                MDButtonText:
+                    text: "Выбрать / заменить файл"
+
+<AddPetDialog>:
+    orientation: 'vertical'
+    size_hint_y: None
+    height: "380dp"
+    padding: "8dp"
+    spacing: "8dp"
+
+    MDLabel:
+        text: "Новый питомец"
+
+        font_style: "Title"
+        role: "large"
+        bold: True
+        size_hint_y: None
+        height: max(dp(24), self.texture_size[1] + dp(8))
+        text_size: self.width, None
+
+    MDScrollView:
+        MDBoxLayout:
+            orientation: 'vertical'
+            spacing: "8dp"
+            adaptive_height: True
+            padding: "4dp"
+
+            # Фотография
+            MDBoxLayout:
+                adaptive_size: True
+                pos_hint: {"center_x": .5}
+
+                MDRelativeLayout:
+                    size_hint: None, None
+                    size: "70dp", "70dp"
+
+                    Image:
+                        id: pet_photo_preview
+                        size_hint: 1, 1
+                        opacity: 0
+                        fit_mode: "cover"
+
+                    MDIconButton:
+                        icon: "camera-plus"
+                        pos_hint: {"center_x": .5, "center_y": .5}
+                        on_release: root.on_photo_click()
+
+            # Кличка
+            MDTextField:
+                id: pet_name_field
+                mode: "outlined"
+                size_hint_x: 1
+                MDTextFieldHintText:
+                    text: "Кличка питомца *"
+
+            # порода
+            MDTextField:
+                id: pet_breed_field
+                mode: "outlined"
+                size_hint_x: 1
+                MDTextFieldHintText:
+                    text: "Вид / Порода"
+
+            # дату можно ввести вручную или выбрать в календаре.
+            MDBoxLayout:
+                adaptive_height: True
+                spacing: "4dp"
+
+                ChoiceButton:
+                    id: pet_birth_field
+                    caption: "Дата рождения"
+                    on_release: root.on_birth_calendar_click()
+
+            # здоровье или особенности
+            MDTextField:
+                id: pet_health_field
+                mode: "outlined"
+                size_hint_x: 1
+                MDTextFieldHintText:
+                    text: "Особенности здоровья / Аллергии"
+
+
+MDScreen:
+
+
+    md_bg_color: app.background_color
+
+    MDNavigationLayout:
+        MDScreenManager:
+            id: screen_manager
+
+            # список питомцев
+            MDScreen:
+                md_bg_color: app.background_color
+                name: 'pets_list_screen'
+
+                MDRelativeLayout:
+                    # верхняя панель
+                    MDBoxLayout:
+                        md_bg_color: app.header_color
+                        adaptive_height: True
+                        padding: "10dp"
+                        spacing: "6dp"
+                        pos_hint: {"top": 1}
+
+                        MDIconButton:
+                            icon: "menu"
+                            on_release: nav_drawer.set_state("open")
+                        MDLabel:
+                            text: "Мои питомцы"
+                            font_style: "Headline"
+                            role: "medium"
+                            bold: True
+                            pos_hint: {"center_y": .5}
+
+                    # список питомцев (сюда будут добавляться карточки)
+                    MDScrollView:
+                        pos_hint: {"top": 0.88}
+                        size_hint_y: 0.88
+                        MDList:
+                            md_bg_color: app.background_color
+                            id: pets_container
+                            spacing: dp(6)
+                            padding: dp(0), dp(4), dp(0), dp(90)
+
+                    # + для добавления питомца
+                    MDFabButton:
+                        md_bg_color: app.header_color
+                        icon: "plus"
+                        style: "standard"
+                        pos_hint: {"right": 0.9, "y": 0.05}
+                        on_release: app.open_add_pet_dialog()
+
+            # профиль конкретного питомца по выбору профиля
+            MDScreen:
+                md_bg_color: app.background_color
+                name: 'pet_profile_screen'
+
+                MDBoxLayout:
+                    orientation: 'vertical'
+
+                    # Шапка профиля
+                    MDBoxLayout:
+                        adaptive_height: True
+                        padding: "8dp"
+                        spacing: "6dp"
+                        md_bg_color: app.header_color
+
+                        # меню на профили или настройки
+                        MDIconButton:
+                            icon: "menu"
+                            on_release: nav_drawer.set_state("open")
+
+                        MDLabel:
+                            id: profile_title_label
+
+                            text: "Профиль питомца"
+                            font_style: "Title"
+                            role: "large"
+                            bold: True
+                            pos_hint: {"center_y": .5}
+
+                        MDIconButton:
+                            icon: "pencil-outline"
+                            on_release: app.open_add_pet_dialog(editing=True)
+
+                        MDIconButton:
+                            icon: "delete-outline"
+                            on_release: app.confirm_delete_pet()
+
+                    # разделы профиля
+                    MDScrollView:
+                        do_scroll_x: True
+                        do_scroll_y: False
+                        bar_width: "3dp"
+                        size_hint_y: None
+                        height: "58dp"
+                        MDBoxLayout:
+                            size_hint_x: None
+                            width: max(self.minimum_width, self.parent.width) if self.parent else self.minimum_width
+                            size_hint_y: None
+                            height: "58dp"
+                            md_bg_color: app.header_color
+                            padding: "6dp"
+                            spacing: "6dp"
+                            orientation: 'horizontal'
+
+                            MDButton:
+                                style: "outlined"
+                                on_release: profile_sm.current = 'tab_overview'
+                                MDButtonText:
+                                    text: "Главная"
+                            MDButton:
+                                style: "outlined"
+                                on_release: profile_sm.current = 'tab_docs'
+                                MDButtonText:
+                                    text: "Документы"
+                            MDButton:
+                                style: "outlined"
+                                on_release: profile_sm.current = 'tab_calendar'
+                                MDButtonText:
+                                    text: "Календарь"
+                            MDButton:
+                                style: "outlined"
+                                on_release: profile_sm.current = 'tab_care'
+                                MDButtonText:
+                                    text: "Уход"
+                            MDButton:
+                                style: "outlined"
+                                on_release: profile_sm.current = 'tab_reminders'
+                                MDButtonText:
+                                    text: "Напоминания"
+
+                    # вкладки профиля
+                    MDScreenManager:
+                        id: profile_sm
+
+
+                        # главная, где важные/ближайшие данные
+                        MDScreen:
+                            md_bg_color: app.background_color
+                            name: 'tab_overview'
+                            MDRelativeLayout:
+                                MDScrollView:
+                                    pos_hint: {"top": 1}
+                                    size_hint_y: 1
+                                    MDBoxLayout:
+                                        orientation: 'vertical'
+                                        padding: "10dp"
+                                        spacing: "10dp"
+                                        adaptive_height: True
+
+                                        MDLabel:
+                                            text: "Общая сводка"
+                                            font_style: "Title"
+                                            role: "medium"
+                                            size_hint_y: None
+                                            height: max(dp(24), self.texture_size[1] + dp(8))
+                                            text_size: self.width, None
+
+                                        # карточка с данными питомца
+                                        MDCard:
+                                            md_bg_color: app.card_color
+                                            style: "elevated"
+                                            padding: "10dp"
+                                            spacing: "8dp"
+                                            size_hint_y: None
+                                            height: max(dp(100), profile_details.minimum_height) + dp(20)
+                                            orientation: 'horizontal'
+
+                                            MDRelativeLayout:
+                                                size_hint_x: None
+                                                width: "84dp"
+
+                                                MDIcon:
+                                                    icon: "paw"
+                                                    font_size: "32sp"
+                                                    pos_hint: {"center_x": .5, "center_y": .5}
+
+                                                Image:
+                                                    id: profile_photo
+                                                    opacity: 0
+                                                    fit_mode: "contain"
+                                                    size_hint: 1, 1
+
+                                            MDBoxLayout:
+                                                id: profile_details
+                                                orientation: 'vertical'
+                                                adaptive_height: True
+                                                spacing: "4dp"
+                                                pos_hint: {"center_y": .5}
+
+                                                MDLabel:
+                                                    id: card_name_label
+                                                    text_size: self.width, None
+                                                    halign: "left"
+                                                    valign: "middle"
+
+                                                    text: "Кличка: —"
+                                                    font_style: "Title"
+                                                    role: "small"
+                                                    bold: True
+                                                    size_hint_y: None
+                                                    height: max(dp(24), self.texture_size[1] + dp(8))
+                                                MDLabel:
+                                                    id: card_breed_label
+                                                    text_size: self.width, None
+                                                    halign: "left"
+                                                    valign: "middle"
+
+                                                    text: "Порода: —"
+                                                    theme_text_color: "Secondary"
+                                                    size_hint_y: None
+                                                    height: max(dp(24), self.texture_size[1] + dp(8))
+                                                MDLabel:
+                                                    id: card_birth_label
+                                                    text_size: self.width, None
+                                                    halign: "left"
+                                                    valign: "middle"
+
+                                                    text: "Дата рождения: "
+                                                    theme_text_color: "Secondary"
+                                                    size_hint_y: None
+                                                    height: max(dp(24), self.texture_size[1] + dp(8))
+                                                MDLabel:
+                                                    id: card_health_label
+                                                    text_size: self.width, None
+                                                    halign: "left"
+                                                    valign: "middle"
+
+                                                    text: "Здоровье: —"
+                                                    theme_text_color: "Secondary"
+                                                    size_hint_y: None
+                                                    height: max(dp(24), self.texture_size[1] + dp(8))
+
+                                        MDLabel:
+                                            text: "Ближайшие события и задачи"
+                                            font_style: "Title"
+                                            role: "small"
+                                            bold: True
+                                            size_hint_y: None
+                                            height: max(dp(24), self.texture_size[1] + dp(8))
+                                            text_size: self.width, None
+
+                                        MDList:
+
+                                            md_bg_color: app.background_color
+                                            id: overview_upcoming_container
+                                            spacing: dp(6)
+                                            padding: dp(0), dp(4), dp(0), dp(12)
+                                            size_hint_y: None
+                                            adaptive_height: True
+
+
+                        # документы
+                        MDScreen:
+                            md_bg_color: app.background_color
+                            name: 'tab_docs'
+                            MDRelativeLayout:
+                                MDBoxLayout:
+                                    orientation: 'vertical'
+                                    padding: "10dp"
+                                    spacing: "8dp"
+                                    pos_hint: {"top": 1}
+
+                                    MDLabel:
+                                        text: "Ветеринарные документы"
+                                        font_style: "Title"
+                                        role: "medium"
+                                        size_hint_y: None
+                                        height: max(dp(24), self.texture_size[1] + dp(8))
+                                        text_size: self.width, None
+
+                                    MDScrollView:
+                                        MDList:
+                                            md_bg_color: app.background_color
+                                            id: docs_container
+                                            spacing: dp(6)
+                                            padding: dp(0), dp(4), dp(0), dp(90)
+
+                                MDFabButton:
+
+                                    md_bg_color: app.header_color
+                                    icon: "plus"
+                                    style: "standard"
+                                    pos_hint: {"right": 0.9, "y": 0.05}
+                                    on_release: app.open_add_doc_dialog()
+
+                        # календарь событий
+                        MDScreen:
+                            md_bg_color: app.background_color
+                            name: 'tab_calendar'
+                            MDRelativeLayout:
+                                # скролл всей вкладки
+                                MDScrollView:
+                                    pos_hint: {"top": 1}
+                                    size_hint: 1, 1
+
+                                    MDBoxLayout:
+                                        orientation: 'vertical'
+                                        padding: ["16dp", "16dp", "16dp", "110dp"]
+                                        spacing: "8dp"
+                                        adaptive_height: True
+
+                                        # шапка переключения месяцев
+                                        MDBoxLayout:
+                                            orientation: 'horizontal'
+                                            size_hint_x: 1
+                                            size_hint_y: None
+                                            height: "48dp"
+                                            spacing: "6dp"
+
+                                            MDIconButton:
+                                                icon: "chevron-left"
+                                                on_release: app.prev_month()
+                                                pos_hint: {"center_y": .5}
+
+                                            MDButton:
+                                                style: "text"
+                                                size_hint_x: 1
+                                                size_hint_y: 1
+                                                on_release: app.open_month_year_dialog()
+                                                MDButtonText:
+                                                    id: calendar_month_label
+                                                    text: "Ноябрь 2026"
+                                                    font_style: "Title"
+                                                    role: "medium"
+                                                    bold: True
+                                                    halign: "center"
+
+                                            MDIconButton:
+                                                icon: "chevron-right"
+                                                on_release: app.next_month()
+                                                pos_hint: {"center_y": .5}
+
+                                        # (Пн - Вс)
+                                        MDGridLayout:
+                                            cols: 7
+                                            size_hint_x: 1
+                                            size_hint_y: None
+                                            height: "30dp"
+                                            spacing: "4dp"
+
+                                            MDLabel:
+                                                text: "Пн"
+                                                halign: "center"
+                                                bold: True
+                                                font_style: "Body"
+                                                role: "small"
+                                            MDLabel:
+                                                text: "Вт"
+                                                halign: "center"
+                                                bold: True
+                                                font_style: "Body"
+                                                role: "small"
+                                            MDLabel:
+                                                text: "Ср"
+                                                halign: "center"
+                                                bold: True
+                                                font_style: "Body"
+                                                role: "small"
+                                            MDLabel:
+                                                text: "Чт"
+                                                halign: "center"
+                                                bold: True
+                                                font_style: "Body"
+                                                role: "small"
+                                            MDLabel:
+                                                text: "Пт"
+                                                halign: "center"
+                                                bold: True
+                                                font_style: "Body"
+                                                role: "small"
+                                            MDLabel:
+                                                text: "Сб"
+                                                halign: "center"
+                                                bold: True
+                                                font_style: "Body"
+                                                role: "small"
+                                            MDLabel:
+                                                text: "Вс"
+                                                halign: "center"
+                                                bold: True
+                                                font_style: "Body"
+                                                role: "small"
+
+                                        # сетка дней месяца
+                                        MDGridLayout:
+                                            id: calendar_grid
+                                            cols: 7
+                                            size_hint_x: 1
+                                            size_hint_y: None
+                                            adaptive_height: True
+                                            spacing: "4dp"
+                                            padding: 0
+
+                                        # заголовок для событий выбранного дня
+                                        MDLabel:
+                                            id: selected_date_label
+                                            text: "События на выбранный день:"
+                                            font_style: "Body"
+                                            role: "large"
+                                            bold: True
+                                            size_hint_y: None
+                                            height: max(dp(24), self.texture_size[1] + dp(8))
+                                            text_size: self.width, None
+
+                                        # список событий выбранного дня
+                                        MDList:
+                                            md_bg_color: app.background_color
+                                            id: day_events_container
+                                            spacing: dp(6)
+                                            size_hint_y: None
+                                            adaptive_height: True
+
+                                # кнопка быстрого добавления события
+                                MDFabButton:
+                                    md_bg_color: app.header_color
+                                    z_index: 10
+                                    icon: "plus"
+                                    style: "standard"
+                                    pos_hint: {"right": 0.9, "y": 0.05}
+                                    on_release: app.open_add_event_dialog()
+                        # уход и кормление
+                        MDScreen:
+                            md_bg_color: app.background_color
+                            name: 'tab_care'
+                            MDRelativeLayout:
+                                MDBoxLayout:
+                                    orientation: 'vertical'
+                                    padding: "10dp"
+                                    spacing: "8dp"
+                                    pos_hint: {"top": 1}
+
+                                    MDLabel:
+                                        text: "Ежедневный уход"
+                                        font_style: "Title"
+                                        role: "medium"
+                                        size_hint_y: None
+                                        height: max(dp(24), self.texture_size[1] + dp(8))
+                                        text_size: self.width, None
+
+                                    MDScrollView:
+                                        MDList:
+                                            md_bg_color: app.background_color
+                                            id: care_tasks_container
+                                            spacing: dp(6)
+                                            padding: dp(4), dp(4), dp(4), dp(90)
+
+                                MDFabButton:
+
+                                    md_bg_color: app.header_color
+                                    icon: "plus"
+                                    style: "standard"
+                                    pos_hint: {"right": 0.9, "y": 0.05}
+                                    on_release: app.open_add_care_task_dialog()
+
+
+                        # напоминания
+                        MDScreen:
+                            md_bg_color: app.background_color
+                            name: 'tab_reminders'
+                            MDRelativeLayout:
+                                MDBoxLayout:
+                                    orientation: 'vertical'
+                                    padding: "10dp"
+                                    spacing: "8dp"
+                                    pos_hint: {"top": 1}
+
+                                    MDLabel:
+                                        text: "Напоминания"
+                                        font_style: "Title"
+                                        role: "medium"
+                                        size_hint_y: None
+                                        height: max(dp(24), self.texture_size[1] + dp(8))
+                                        text_size: self.width, None
+
+                                    MDScrollView:
+                                        MDList:
+                                            md_bg_color: app.background_color
+                                            id: reminders_container
+                                            spacing: dp(6)
+                                            padding: dp(4), dp(4), dp(4), dp(90)
+
+                                MDFabButton:
+
+                                    md_bg_color: app.header_color
+                                    icon: "plus"
+                                    style: "standard"
+                                    pos_hint: {"right": 0.9, "y": 0.05}
+                                    on_release: app.open_add_reminder_dialog()
+
+        # боковое меню
+        MDNavigationDrawer:
+            md_bg_color: app.panel_color
+            id: nav_drawer
+            drawer_type: 'modal'
+            radius: 0, dp(16), dp(16), 0
+
+            MDNavigationDrawerMenu:
+                MDNavigationDrawerHeader:
+                    MDLabel:
+                        adaptive_size: True
+                        font_style: 'Headline'
+                        role: 'small'
+                        text: 'Меню «Любимец»'
+
+                MDNavigationDrawerDivider:
+
+                # переход на все профили питомцев
+                MDNavigationDrawerItem:
+                    on_release:
+                        nav_drawer.set_state('close')
+                        screen_manager.current = 'pets_list_screen'
+                    MDNavigationDrawerItemLeadingIcon:
+                        icon: 'paw'
+                    MDNavigationDrawerItemText:
+                        text: 'Мои питомцы'
+
+                # переход на настройки, планируем дап
+                MDNavigationDrawerItem:
+                    on_release:
+                        nav_drawer.set_state('close')
+                        app.open_appearance_settings()
+                    MDNavigationDrawerItemLeadingIcon:
+                        icon: 'cog-outline'
+                    MDNavigationDrawerItemText:
+                        text: 'Настройки'
+
+                MDNavigationDrawerItem:
+                    on_release:
+                        nav_drawer.set_state('close')
+                        app.export_current_pet()
+                    MDNavigationDrawerItemLeadingIcon:
+                        icon: 'file-pdf-box'
+                    MDNavigationDrawerItemText:
+                        text: 'Экспорт в PDF'
+
+                MDNavigationDrawerItem:
+                    on_release:
+                        nav_drawer.set_state('close')
+                        app.export_database_pdf()
+                    MDNavigationDrawerItemLeadingIcon:
+                        icon: 'database-export-outline'
+                    MDNavigationDrawerItemText:
+                        text: 'Выгрузка БД в PDF'
+
+<MonthYearDialog>:
+    orientation: 'vertical'
+    size_hint_y: None
+    height: "280dp"
+    padding: "10dp"
+    spacing: "8dp"
+
+    MDLabel:
+        text: "Выберите год и месяц"
+        font_style: "Title"
+        role: "medium"
+        bold: True
+        size_hint_y: None
+        height: max(dp(24), self.texture_size[1] + dp(8))
+        text_size: self.width, None
+
+    # строка выбора года со стрелочками
+    MDBoxLayout:
+        adaptive_height: True
+        spacing: "10dp"
+        pos_hint: {"center_x": .5}
+
+        MDIconButton:
+            icon: "chevron-left"
+            on_release: root.dec_year()
+
+        MDLabel:
+            id: dialog_year_label
+            text: "2026"
+            font_style: "Title"
+            role: "small"
+            bold: True
+            halign: "center"
+            pos_hint: {"center_y": .5}
+
+        MDIconButton:
+            icon: "chevron-right"
+            on_release: root.inc_year()
+
+    # сетка месяцев
+    MDGridLayout:
+        id: dialog_months_grid
+        cols: 3
+        spacing: "6dp"
+        size_hint_y: None
+        height: "150dp"
+# кастомная кнопка для дней календаря, которая сама подстраивается под ширину сетки
+<AddReminderDialog>:
+    orientation: 'vertical'
+    size_hint_y: None
+    height: self.minimum_height
+    padding: "6dp"
+    spacing: "6dp"
+
+    MDLabel:
+        text: "Мастер напоминаний"
+        text_size: self.width, None
+        halign: "left"
+
+        font_style: "Title"
+        role: "large"
+        bold: True
+        size_hint_y: None
+        height: max(dp(24), self.texture_size[1] + dp(8))
+
+    # щапка даты
+    MDLabel:
+        id: rem_step_title_label
+
+        text: "Шаг 1: Выберите дату в календаре"
+        text_size: self.width, None
+        halign: "left"
+        font_style: "Body"
+        role: "large"
+        bold: True
+        size_hint_y: None
+        height: max(dp(24), self.texture_size[1] + dp(8))
+
+    # контейнер динамического содержимого (тут либо мини-календарь, либо список событий/вопрос)
+    MDCard:
+        md_bg_color: app.card_color
+        style: "outlined"
+        size_hint_y: None
+        height: rem_dynamic_content.minimum_height + dp(16)
+        padding: "6dp"
+        orientation: 'vertical'
+
+        MDBoxLayout:
+            id: rem_dynamic_content
+            orientation: 'vertical'
+            adaptive_height: True
+            spacing: "6dp"
+
+    #  напоминания (название, время, периодичность)
+    MDTextField:
+        id: rem_title_field
+        mode: "outlined"
+        size_hint_x: 1
+        MDTextFieldHintText:
+            text: "Название напоминания *"
+
+    ChoiceButton:
+        id: rem_time_field
+        caption: "Время уведомления"
+        on_release: app.choose_time(root.ids.rem_time_field)
+
+    ChoiceButton:
+        id: rem_repeat_field
+        caption: "Повтор"
+        on_release: app.choose_repeat(root.ids.rem_repeat_field)
+
+<MDListItem>:
+    md_bg_color: app.card_color
+
+<MDDialog>:
+    md_bg_color: app.panel_color
+
+<MDIconButton>:
+    theme_icon_color: "Custom"
+    icon_color: app.ink
+
+<MDButtonText>:
+    theme_text_color: "Custom"
+    text_color: app.ink
